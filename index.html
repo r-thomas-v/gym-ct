@@ -109,10 +109,11 @@ main{padding:20px 0 10px}
 <main class="wrap">
   <div class="dhead">
     <div><h2 id="dtitle"></h2><p id="dnote"></p></div>
-    <button class="reset" id="reset">Reiniciar día</button>
+    <div class="row"><button class="reset" id="copy">Copiar resumen</button><button class="reset" id="reset">Reiniciar día</button></div>
   </div>
   <div class="tip" id="ftip"></div>
   <div id="list"></div>
+  <textarea id="sum" readonly hidden style="width:100%;min-height:160px;margin-top:10px;background:var(--p1);color:var(--ink);border:1px solid var(--ln);border-radius:12px;padding:10px;font:14px Inter"></textarea>
 </main>
 
 <style>
@@ -280,12 +281,17 @@ function render(){
  $('prog').style.width=(tot?dn/tot*100:0)+'%';
 }
 
+function summary(){const D=day(),who=st.p==='thomas'?'Thomas':'Camila',hoy=new Date().toLocaleDateString('es-CO');
+ const L=[`${who} · ${hoy} · ${D.short} · ${D.title} · fase ${st.f}`];
+ D.items.forEach((it,i)=>it.forEach((e,j)=>{const id=`${dk()}|${i}|${j}`,n=setsFor(e);let d=0;for(let s=0;s<n;s++)if(st.done[id+'|'+s])d++;const kg=st.kg[st.p+'|'+e.img];L.push(`${i+1}${it.length>1?'AB'[j]:''}. ${e.name}: ${d}/${n} series${kg?' · '+kg+' kg':''}`)}));
+ return L.join('\n')}
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.p){st.p=b.dataset.p;save();render();scrollTo({top:0})}
  else if(b.dataset.f){st.f=b.dataset.f;save();render()}
  else if(b.dataset.d){st.d[st.p]=b.dataset.d;save();render()}
  else if(b.dataset.s){const k=b.dataset.s;st.done[k]=!st.done[k];if(!st.done[k])delete st.done[k];st.ts[dk()]=Date.now();save();render()}
+ else if(b.id==='copy'){const t=summary();const ta=$('sum');ta.value=t;const ok=()=>{b.textContent='Copiado';setTimeout(()=>b.textContent='Copiar resumen',1500)};try{navigator.clipboard.writeText(t).then(ok,()=>{ta.hidden=false;ta.select()})}catch(x){ta.hidden=false;ta.select()}}
  else if(b.id==='reset'){const k=dk();for(const x in st.done)if(x.startsWith(k+'|'))delete st.done[x];delete st.ts[k];save();render()}
 });
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.kg;if(k){st.kg[k]=e.target.value;save()}});
