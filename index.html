@@ -313,7 +313,7 @@ async function enablePush(b){const m=$('pushmsg');
  const reg=await navigator.serviceWorker.ready;const {key}=await api('/vapid');
  const sub=(await reg.pushManager.getSubscription())||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:ub(key)});
  await api('/subscribe',{p:st.p,sub:sub.toJSON()});await api('/test-push',{p:st.p});
- m.textContent='Avisos activados para '+(st.p==='thomas'?'Thomas':'Camila')+'. Llegan todos los días a las 9:41 p. m.'}
+ m.textContent='Avisos activados para '+(st.p==='thomas'?'Thomas':'Camila')+'. Llegan todos los días a las 8:00 p. m.'}
  catch(e){m.textContent='No se pudieron activar los avisos ('+e.message+').'}}
 async function loadHist(){const h=$('hist');h.innerHTML='';
  try{const L=await api('/log?p='+st.p);h.innerHTML=L.slice(-10).reverse().map(x=>`<details><summary>${esc(x.date)}</summary><pre>${esc(x.summary)}${x.notes?'\nNotas: '+esc(x.notes):''}</pre>${x.coach?`<p class="c">Coach: ${esc(x.coach)}</p>`:''}</details>`).join('')||'<p class="msg">Todavía no hay registros guardados.</p>'}
