@@ -201,7 +201,7 @@ footer{color:var(--mu);font-size:13px;padding:10px 0 calc(40px + env(safe-area-i
       <small>Posición de la NSCA (2009): un programa de fuerza bien diseñado y supervisado es relativamente seguro para jóvenes. Técnica primero.</small></a>
   </div>
 </div></section>
-<footer><div class="wrap">Fotos de ejercicios: Free Exercise DB (dominio público). Esto no reemplaza a un médico, fisioterapeuta ni nutricionista.</div></footer>
+<footer><div class="wrap">Versión 5 · Fotos de ejercicios: Free Exercise DB (dominio público). Esto no reemplaza a un médico, fisioterapeuta ni nutricionista.</div></footer>
 
 <script>
 {
@@ -341,7 +341,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.kg;if(k){st.kg[k]=e.target.value;save()}});
 addEventListener('claude:export',e=>{const rows=[];for(const d of P().days)d.items.forEach((it,i)=>it.forEach((x,j)=>rows.push({Día:d.short+' · '+d.title,Orden:(i+1)+(it.length>1?'AB'[j]:''),Ejercicio:x.name,Reps:x.reps,Método:x.meth||''})));e.detail.setRows('#list',rows)});
 render();loadHist();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update()})}).catch(()=>{});let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!rl){rl=true;location.reload()}})}
 }
 </script>
 </body>
