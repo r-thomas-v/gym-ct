@@ -57,6 +57,7 @@ header h1{font-size:clamp(32px,6vw,46px);letter-spacing:-.02em}
       </div>
     </div>
     <p class="goal" id="goal"></p>
+    <div class="row"><button class="reset" id="pushbtn">Activar avisos en este celular</button><span class="msg" id="pushmsg"></span></div>
   </div>
 </header>
 
@@ -113,6 +114,28 @@ main{padding:20px 0 10px}
   </div>
   <div class="tip" id="ftip"></div>
   <div id="list"></div>
+  <style>
+  .log{margin:18px 0 8px;background:var(--p1);border:1px solid var(--ln);border-radius:16px;padding:16px}
+  .log h3{font-size:20px;margin-bottom:8px}
+  .log textarea{width:100%;min-height:80px;background:var(--bg);color:var(--ink);border:1px solid var(--ln);border-radius:10px;padding:10px;font:16px Inter}
+  .btn{border:0;background:var(--ac);color:#0b0b0c;border-radius:12px;padding:12px 18px;min-height:44px;font-weight:600;margin-top:10px}
+  .coach{margin-top:12px;background:var(--p2);border-radius:12px;padding:12px 14px;font-size:15px;white-space:pre-wrap}
+  .coach:empty{display:none}
+  .hist{margin-top:14px;display:grid;gap:10px}
+  .hist details{background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:10px 12px}
+  .hist summary{cursor:pointer;font-weight:600;font-size:15px}
+  .hist pre{white-space:pre-wrap;font:13px/1.5 Inter;color:var(--mu);margin:8px 0 0}
+  .hist .c{font-size:14px;margin-top:6px}
+  .msg{color:var(--mu);font-size:14px;margin-top:8px}
+  </style>
+  <div class="log">
+    <h3>Registro de hoy</h3>
+    <textarea id="notes" placeholder="¿Cómo te sentiste? Energía, mareo, dolor, lo que quieras contarle al coach."></textarea>
+    <button class="btn" id="save">Guardar y preguntarle al coach</button>
+    <p class="msg" id="savemsg"></p>
+    <div class="coach" id="coach"></div>
+    <div class="hist" id="hist"></div>
+  </div>
   <textarea id="sum" readonly hidden style="width:100%;min-height:160px;margin-top:10px;background:var(--p1);color:var(--ink);border:1px solid var(--ln);border-radius:12px;padding:10px;font:14px Inter"></textarea>
 </main>
 
@@ -281,22 +304,43 @@ function render(){
  $('prog').style.width=(tot?dn/tot*100:0)+'%';
 }
 
+const API='https://gym-ct.ramirezvillathomas.workers.dev';
+async function api(path,data){const r=await fetch(API+path,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{});if(!r.ok)throw new Error(r.status);return r.json()}
+const ub=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+async function enablePush(b){const m=$('pushmsg');
+ try{if(!('serviceWorker' in navigator)||!('PushManager' in window)){m.textContent='Abre la app desde el ícono de la pantalla de inicio para activar avisos.';return}
+ const perm=await Notification.requestPermission();if(perm!=='granted'){m.textContent='Permiso de notificaciones negado.';return}
+ const reg=await navigator.serviceWorker.ready;const {key}=await api('/vapid');
+ const sub=(await reg.pushManager.getSubscription())||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:ub(key)});
+ await api('/subscribe',{p:st.p,sub:sub.toJSON()});await api('/test-push',{p:st.p});
+ m.textContent='Avisos activados para '+(st.p==='thomas'?'Thomas':'Camila')+'. Llegan todos los días a las 9:41 p. m.'}
+ catch(e){m.textContent='No se pudieron activar los avisos ('+e.message+').'}}
+async function loadHist(){const h=$('hist');h.innerHTML='';
+ try{const L=await api('/log?p='+st.p);h.innerHTML=L.slice(-10).reverse().map(x=>`<details><summary>${esc(x.date)}</summary><pre>${esc(x.summary)}${x.notes?'\nNotas: '+esc(x.notes):''}</pre>${x.coach?`<p class="c">Coach: ${esc(x.coach)}</p>`:''}</details>`).join('')||'<p class="msg">Todavía no hay registros guardados.</p>'}
+ catch(e){h.innerHTML='<p class="msg">El historial se ve en la app instalada.</p>'}}
+async function saveLog(b){const m=$('savemsg');b.disabled=true;m.textContent='Guardando...';$('coach').textContent='';
+ try{const e=await api('/log',{p:st.p,date:new Date().toLocaleDateString('es-CO')+' · '+day().short+' · '+day().title,summary:summary(),notes:$('notes').value});
+ m.textContent='Guardado.';$('coach').textContent=e.coach?'Coach: '+e.coach:'';$('notes').value='';loadHist()}
+ catch(x){m.textContent='No se pudo guardar. Revisa el internet ('+x.message+').'}
+ b.disabled=false}
 function summary(){const D=day(),who=st.p==='thomas'?'Thomas':'Camila',hoy=new Date().toLocaleDateString('es-CO');
  const L=[`${who} · ${hoy} · ${D.short} · ${D.title} · fase ${st.f}`];
  D.items.forEach((it,i)=>it.forEach((e,j)=>{const id=`${dk()}|${i}|${j}`,n=setsFor(e);let d=0;for(let s=0;s<n;s++)if(st.done[id+'|'+s])d++;const kg=st.kg[st.p+'|'+e.img];L.push(`${i+1}${it.length>1?'AB'[j]:''}. ${e.name}: ${d}/${n} series${kg?' · '+kg+' kg':''}`)}));
  return L.join('\n')}
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
- if(b.dataset.p){st.p=b.dataset.p;save();render();scrollTo({top:0})}
+ if(b.dataset.p){st.p=b.dataset.p;save();render();loadHist();$('pushmsg').textContent='';$('coach').textContent='';scrollTo({top:0})}
  else if(b.dataset.f){st.f=b.dataset.f;save();render()}
  else if(b.dataset.d){st.d[st.p]=b.dataset.d;save();render()}
  else if(b.dataset.s){const k=b.dataset.s;st.done[k]=!st.done[k];if(!st.done[k])delete st.done[k];st.ts[dk()]=Date.now();save();render()}
+ else if(b.id==='pushbtn'){enablePush(b)}
+ else if(b.id==='save'){saveLog(b)}
  else if(b.id==='copy'){const t=summary();const ta=$('sum');ta.value=t;const ok=()=>{b.textContent='Copiado';setTimeout(()=>b.textContent='Copiar resumen',1500)};try{navigator.clipboard.writeText(t).then(ok,()=>{ta.hidden=false;ta.select()})}catch(x){ta.hidden=false;ta.select()}}
  else if(b.id==='reset'){const k=dk();for(const x in st.done)if(x.startsWith(k+'|'))delete st.done[x];delete st.ts[k];save();render()}
 });
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.kg;if(k){st.kg[k]=e.target.value;save()}});
 addEventListener('claude:export',e=>{const rows=[];for(const d of P().days)d.items.forEach((it,i)=>it.forEach((x,j)=>rows.push({Día:d.short+' · '+d.title,Orden:(i+1)+(it.length>1?'AB'[j]:''),Ejercicio:x.name,Reps:x.reps,Método:x.meth||''})));e.detail.setRows('#list',rows)});
-render();
+render();loadHist();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
