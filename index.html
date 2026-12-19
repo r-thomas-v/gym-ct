@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gym C+T">
+<meta name="theme-color" content="#0b0b0c">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Gym C + T</title>
+<meta name="claude:search" content="Tracker de rutinas de gimnasio para dos personas, con días de entrenamiento, ejercicios con fotos y casillas para marcar series hechas. Se elige la persona y el día, se marca cada serie y se anota el peso usado. Estilo oscuro en negro y grises. Parecido a una app de seguimiento de entrenamiento o checklist de gym.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0b0c;--p1:#151517;--p2:#1e1e21;--ln:#2c2c30;--ink:#f1f1f2;--mu:#9b9ba1;--ac:#e6e6ea;--ok:#cfcfd4}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.08;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:linear-gradient(180deg,#19191c,#0b0b0c);border-bottom:1px solid var(--ln);padding:calc(22px + env(safe-area-inset-top)) 0 18px}
+header h1{font-size:clamp(32px,6vw,46px);letter-spacing:-.02em}
+.sub{color:var(--mu);margin:6px 0 16px;font-size:15px}
+.seg{display:flex;gap:4px;background:var(--p1);border:1px solid var(--ln);border-radius:14px;padding:4px;width:max-content;max-width:100%}
+.seg button{border:0;background:none;border-radius:10px;padding:10px 18px;min-height:44px;color:var(--mu);font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ac);color:#0b0b0c}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.fase{margin-top:12px}
+.fase .seg button{padding:8px 14px;font-size:14px}
+.goal{color:var(--mu);font-size:14px;margin-top:12px}
+</style>
+<header>
+  <div class="wrap">
+    <h1>Gym C + T</h1>
+    <p class="sub">Toca cada serie cuando la termines. El peso que anotes queda guardado en este celular.</p>
+    <div class="row">
+      <div class="seg" role="group" aria-label="Persona">
+        <button id="p-thomas" data-p="thomas">Thomas</button>
+        <button id="p-camila" data-p="camila">Camila</button>
+      </div>
+    </div>
+    <div class="row fase">
+      <div class="seg" role="group" aria-label="Fase">
+        <button id="f-regreso" data-f="regreso">Regreso · sem 1-2</button>
+        <button id="f-normal" data-f="normal">Normal · sem 3+</button>
+      </div>
+    </div>
+    <p class="goal" id="goal"></p>
+  </div>
+</header>
+
+<style>
+nav.days{position:sticky;top:0;padding-top:env(safe-area-inset-top);z-index:5;background:rgba(11,11,12,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln)}
+.dscroll{display:flex;gap:8px;overflow-x:auto;padding:10px 0;scrollbar-width:none}
+.dscroll button{flex:none;border:1px solid var(--ln);background:var(--p1);border-radius:12px;padding:8px 14px;min-height:44px;text-align:left}
+.dscroll button small{display:block;color:var(--mu);font-size:12px;line-height:1.2}
+.dscroll button b{font-weight:600;font-size:15px}
+.dscroll button[aria-pressed=true]{background:var(--ac);color:#0b0b0c;border-color:var(--ac)}
+.dscroll button[aria-pressed=true] small{color:#3a3a3e}
+.bar{height:4px;background:var(--p2);border-radius:4px;overflow:hidden;margin-bottom:10px}
+.bar i{display:block;height:100%;background:var(--ac);width:0;transition:width .3s}
+</style>
+<nav class="days"><div class="wrap"><div class="dscroll" id="days"></div><div class="bar"><i id="prog"></i></div></div></nav>
+
+<style>
+main{padding:20px 0 10px}
+.dhead{display:flex;justify-content:space-between;gap:12px;align-items:end;flex-wrap:wrap;margin-bottom:6px}
+.dhead h2{font-size:clamp(26px,5vw,36px)}
+.dhead p{margin:4px 0 0;color:var(--mu);font-size:14px}
+.reset{border:1px solid var(--ln);background:none;border-radius:10px;padding:8px 12px;min-height:44px;color:var(--mu);font-size:14px}
+.tip{background:var(--p1);border:1px solid var(--ln);border-radius:12px;padding:10px 14px;font-size:14px;color:var(--mu);margin:14px 0}
+.blk{margin:14px 0;border:1px solid var(--ln);border-radius:16px;background:var(--p1);overflow:hidden}
+.blk>.lab{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--ln);font-size:13px;color:var(--mu)}
+.num{font-family:"Inter Tight";font-weight:700;color:var(--ink);font-size:16px}
+.ex{display:grid;grid-template-columns:200px minmax(0,1fr);gap:14px;padding:14px;align-items:start}
+.ex+.ex{border-top:1px dashed var(--ln)}
+.ph{position:relative;aspect-ratio:3/2;border-radius:10px;overflow:hidden;background:#222}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.08)}
+.ph img+img{animation:sw 3s infinite}
+@keyframes sw{0%,40%{opacity:0}50%,90%{opacity:1}100%{opacity:0}}
+.tag{position:absolute;left:6px;top:6px;background:#0b0b0cdd;border-radius:6px;padding:1px 7px;font-weight:700;font-size:13px}
+.ex h3{font-size:18px;font-weight:600}
+.meta{display:flex;flex-wrap:wrap;gap:6px 12px;margin:4px 0 10px;font-size:14px}
+.meta span{color:var(--mu)}
+.meta b{font-weight:600}
+.meth{background:var(--p2);border:1px solid var(--ln);border-radius:6px;padding:0 8px;font-size:12px;font-weight:600;letter-spacing:.02em}
+.how{margin:0 0 12px;font-size:14px;line-height:1.5;color:#c4c4c9}
+.sets{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sets button{width:44px;height:44px;border-radius:50%;border:1.5px solid #4a4a50;background:none;font-weight:600;font-size:14px;color:var(--mu)}
+.sets button[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#0b0b0c}
+.kg{display:flex;align-items:center;gap:6px;margin-left:auto}
+.kg input{width:76px;height:44px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--ink);font:16px Inter;padding:0 10px;text-align:right}
+.kg span{color:var(--mu);font-size:13px}
+.ex.done .ph,.ex.done h3{opacity:.45}
+.ex.done h3{text-decoration:line-through}
+@media(max-width:520px){.ex{grid-template-columns:1fr}.ph{max-width:none}.kg{margin-left:0}}
+</style>
+<main class="wrap">
+  <div class="dhead">
+    <div><h2 id="dtitle"></h2><p id="dnote"></p></div>
+    <button class="reset" id="reset">Reiniciar día</button>
+  </div>
+  <div class="tip" id="ftip"></div>
+  <div id="list"></div>
+</main>
+
+<style>
+section.info{border-top:1px solid var(--ln);padding:26px 0}
+section.info h2{font-size:26px;margin-bottom:10px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.card{background:var(--p1);border:1px solid var(--ln);border-radius:16px;padding:16px 18px}
+.card h3{font-size:18px;margin-bottom:8px}
+.card ul{margin:0;padding-left:18px}
+.card li{margin:5px 0;font-size:15px}
+.warn{border-color:#55555c;background:#1b1b1e}
+.ev{display:grid;gap:10px}
+.ev a{display:block;background:var(--p1);border:1px solid var(--ln);border-radius:14px;padding:12px 16px;color:var(--ink);text-decoration:none}
+.ev a:hover{border-color:#55555c}
+.ev small{display:block;color:var(--mu);font-size:13px;margin-top:2px}
+footer{color:var(--mu);font-size:13px;padding:10px 0 calc(40px + env(safe-area-inset-bottom))}
+</style>
+<section class="info"><div class="wrap">
+  <h2>Antes de entrenar</h2>
+  <div class="cols">
+    <div class="card">
+      <h3>Calentamiento (8 min)</h3>
+      <ul>
+        <li>5 minutos de bici o caminadora, subiendo de a poco.</li>
+        <li>Movilidad del músculo del día: círculos de brazo, cadera, tobillo.</li>
+        <li>1 o 2 series livianas del primer ejercicio antes de las series de verdad.</li>
+        <li>Descanso: 2 min en ejercicios pesados, 1 min en livianos. En biserie se descansa al terminar A y B.</li>
+      </ul>
+    </div>
+    <div class="card warn">
+      <h3>Para no marearse</h3>
+      <ul>
+        <li>Comer algo 1 a 2 horas antes y llegar con agua en el cuerpo.</li>
+        <li>Al pasar del piso o del banco a estar de pie, pararse despacio.</li>
+        <li>Respirar en cada repetición. No aguantar el aire mucho rato.</li>
+        <li>Nada de cambios rápidos de abajo a arriba. Esta rutina va con descansos normales.</li>
+        <li>Si llega el mareo: sentarse o acostarse con las piernas arriba hasta que pase.</li>
+        <li>Ir al médico si hay desmayo, si pasa seguido o si viene con dolor de pecho o palpitaciones.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section class="info"><div class="wrap">
+  <h2>En qué se basa</h2>
+  <div class="ev">
+    <a href="https://pubmed.ncbi.nlm.nih.gov/27102172/">Cada músculo 2 veces por semana
+      <small>Meta-análisis de Schoenfeld y colegas (2016): entrenar un músculo dos veces por semana dio más crecimiento que una. Por eso pecho, espalda, brazo, glúteo y pierna salen dos veces.</small></a>
+    <a href="https://researchgate.net/profile/Brad-Schoenfeld/publication/305455324_Dose-response_relationship_between_weekly_resistance_training_volume_and_increases_in_muscle_mass_A_systematic_review_and_meta-analysis/links/59dc0269458515e9ab4527d6/Dose-response-relationship-between-weekly-resistance-training-volume-and-increases-in-muscle-mass-A-systematic-review-and-meta-analysis.pdf">Unas 10 series por músculo a la semana
+      <small>Schoenfeld, Ogborn y Krieger (2017): más series semanales se asocian con más músculo. La rutina normal ronda 9 a 12 series por grupo grande.</small></a>
+    <a href="https://pubmed.ncbi.nlm.nih.gov/36334240/">Cerca del fallo alcanza
+      <small>Refalo y colegas (2023): ir al fallo total da una ventaja muy pequeña frente a quedarse cerca. Por eso la mayoría de series terminan con 1 o 2 repeticiones en reserva.</small></a>
+    <a href="https://pubmed.ncbi.nlm.nih.gov/37877099/">Hip thrust y sentadilla crecen el glúteo parecido
+      <small>Plotkin y colegas (2023): los dos dieron crecimiento de glúteo similar y la sentadilla dio más cuádriceps. Camila tiene los dos.</small></a>
+    <a href="https://www.npr.org/sections/shots-health-news/2024/11/25/nx-s1-5197829/muscle-memory-weight-lifting-lost-strength">Volver después de una pausa
+      <small>Estudio de Halonen en Finlandia: tras 10 semanas sin entrenar, unas 5 semanas bastaron para recuperar lo perdido. Las dos primeras semanas van suaves.</small></a>
+    <a href="https://health.clevelandclinic.org/get-dizzy-exercise-stand-quickly/">Mareo al cambiar de posición rápido
+      <small>Cleveland Clinic: un cambio brusco de posición o parar de golpe puede bajar la presión y marear. La deshidratación lo empeora.</small></a>
+    <a href="https://www.mayoclinic.org/diseases-conditions/orthostatic-hypotension/symptoms-causes/syc-20352548">Cuándo consultar por mareo
+      <small>Mayo Clinic: si el mareo al pararse es frecuente o hay pérdida de conciencia, hay que ver a un profesional.</small></a>
+    <a href="https://pubmed.ncbi.nlm.nih.gov/19620931/">Pesas en adolescentes
+      <small>Posición de la NSCA (2009): un programa de fuerza bien diseñado y supervisado es relativamente seguro para jóvenes. Técnica primero.</small></a>
+  </div>
+</div></section>
+<footer><div class="wrap">Fotos de ejercicios: Free Exercise DB (dominio público). Esto no reemplaza a un médico, fisioterapeuta ni nutricionista.</div></footer>
+
+<script>
+{
+const S=(n,r,m)=>({n,r,m});
+const X=(name,img,reps,meth)=>({name,img,reps,meth});
+const DATA={
+thomas:{goal:'Objetivo tipo David Laid: espalda ancha, hombro lateral, pecho alto y brazo lleno, sin perder pierna para el football. Miércoles y sábado: entreno de Toros.',
+days:[
+{k:'mar2',short:'Martes',title:'Pierna A · cuádriceps',note:'Unos 55 min. Mañana hay Toros: deja 2 reps en reserva en la sentadilla.',items:[
+ [X('Sentadilla con barra','barbell_squat','6-8')],
+ [X('Peso muerto rumano','romanian_deadlift','8-10')],
+ [X('Prensa','prensa_real','10-12','AL MACHO'),X('Curl femoral sentado','seated_leg_curl','10-12','AL MACHO')],
+ [X('Elevación de talones de pie','standing_calf_raises','12-15')],
+ [X('Elevación de piernas colgado','hanging_leg_raise','10-12'),X('Rueda abdominal','ab_roller','8-10')]]},
+{k:'mie',short:'Miércoles',title:'Pecho + espalda + brazo',note:'Unos 60 min. Entrena temprano; en la noche hay Toros.',items:[
+ [X('Press inclinado con mancuernas','incline_dumbbell_press','6-8')],
+ [X('Dominadas (con lastre si puedes)','pullups','6-10')],
+ [X('Press plano con mancuernas','dumbbell_bench_press','8-10'),X('Remo en polea sentado','seated_cable_rows','8-10')],
+ [X('Elevaciones laterales','side_lateral_raise','12-15','DROP'),X('Face pull','face_pull','12-15')],
+ [X('Curl inclinado con mancuernas','incline_dumbbell_curl','10-12'),X('Extensión de tríceps con cuerda','triceps_pushdown___rope_attachment','10-12')]]},
+{k:'jue',short:'Jueves',title:'Pierna B · cadera e isquios',note:'Unos 55 min. Nordic y trapecio para proteger en el tackle.',items:[
+ [X('Peso muerto con barra hexagonal','trap_bar_deadlift','5-6')],
+ [X('Sentadilla búlgara','split_squat_with_dumbbells','8-10 por pierna')],
+ [X('Extensión de cuádriceps','leg_extensions','12-15','AL MACHO'),X('Curl femoral acostado','lying_leg_curls','10-12')],
+ [X('Nordic curl','natural_glute_ham_raise','4-6'),X('Encogimientos con mancuernas','dumbbell_shrug','12-15')],
+ [X('Pallof press','pallof_press','10 por lado')]]},
+{k:'vie',short:'Viernes',title:'Espalda + hombro + brazo',note:'Unos 60 min. El día de la V.',items:[
+ [X('Press militar sentado con mancuernas','dumbbell_shoulder_press','6-8')],
+ [X('Jalón al pecho agarre ancho','wide_grip_lat_pulldown','8-10')],
+ [X('Press plano con barra','barbell_bench_press___medium_grip','6-8'),X('Remo unilateral con mancuerna','one_arm_dumbbell_row','8-10 por brazo')],
+ [X('Elevaciones laterales en polea','cable_seated_lateral_raise','12-15','DROP')],
+ [X('Curl martillo','hammer_curls','10-12','AL MACHO'),X('Extensión de tríceps sobre la cabeza','triceps_overhead_extension_with_rope','10-12','AL MACHO')]]}
+]},
+camila:{goal:'Objetivo tipo Annabel Lucinda: glúteo grande y redondo con énfasis en glúteo alto, pierna completa, espalda formada y hombro marcado para que la cintura se vea más fina. Comer suficiente es parte del plan.',
+days:[
+{k:'d1',short:'Día 1',title:'Glúteo fuerza',note:'Unos 50 min.',items:[
+ [X('Hip thrust con barra (pausa 1 s arriba)','barbell_hip_thrust','8-10')],
+ [X('Peso muerto rumano','romanian_deadlift','10-12')],
+ [X('Abducción en máquina (inclinada adelante)','thigh_abductor','15-20','AL MACHO'),X('Patada de glúteo en polea','one_legged_cable_kickback','12-15 por pierna','AL MACHO')],
+ [X('Curl femoral acostado','lying_leg_curls','10-12')]]},
+{k:'d2',short:'Día 2',title:'Espalda + hombro + abdomen',note:'Unos 50 min.',items:[
+ [X('Jalón al pecho agarre ancho','wide_grip_lat_pulldown','8-12')],
+ [X('Remo en polea sentado','seated_cable_rows','10-12')],
+ [X('Remo unilateral con mancuerna','one_arm_dumbbell_row','10-12 por brazo'),X('Face pull','face_pull','12-15')],
+ [X('Elevaciones laterales','side_lateral_raise','12-15','AL MACHO')],
+ [X('Crunch en polea','cable_crunch','12-15'),X('Plancha','plank','30-40 s')]]},
+{k:'d3',short:'Día 3',title:'Cuádriceps + glúteo',note:'Unos 50 min. Ideal un día de descanso antes.',items:[
+ [X('Sentadilla goblet o con barra','goblet_squat','8-10')],
+ [X('Sentadilla búlgara (torso inclinado)','split_squat_with_dumbbells','10-12 por pierna')],
+ [X('Prensa pies altos y abiertos','prensa_real','10-12'),X('Extensión de cuádriceps','leg_extensions','12-15','AL MACHO')],
+ [X('Elevación de talones','standing_calf_raises','15-20')]]},
+{k:'d4',short:'Día 4',title:'Glúteo alto + espalda',note:'Unos 55 min.',items:[
+ [X('Hip thrust con pausa 2 s','barbell_hip_thrust','12-15','AL MACHO')],
+ [X('Step-up a cajón','dumbbell_step_ups','10 por pierna')],
+ [X('Hiperextensión enfoque glúteo','hyperextensions_back_extensions','12-15'),X('Abducción en máquina','thigh_abductor','al fallo','DROP')],
+ [X('Jalón agarre neutro','v_bar_pulldown','10-12'),X('Remo con pecho apoyado','dumbbell_incline_row','10-12')],
+ [X('Dead bug','dead_bug','10 por lado')]]}
+]}};
+
+const HOW={"barbell_squat": "Barra en la parte alta de la espalda y pies al ancho de los hombros. Baja como si te sentaras, con las rodillas en la línea de los pies, hasta que el muslo quede paralelo al piso. Sube empujando el piso.", "romanian_deadlift": "Rodillas un poco dobladas y quietas. Lleva la cadera hacia atrás con la barra pegada a las piernas hasta sentir que estira la parte de atrás del muslo. Espalda recta. Sube apretando el glúteo.", "prensa_real": "Espalda y cadera pegadas al espaldar. Baja la plataforma despacio hasta que la cadera esté por despegarse. Empuja con todo el pie y no bloquees las rodillas arriba.", "seated_leg_curl": "Rodilla alineada con el eje de la máquina. Lleva los talones hacia abajo y atrás, aguanta 1 s y vuelve despacio.", "standing_calf_raises": "Sube en puntas lo más alto que puedas, aguanta 1 s arriba y baja hasta estirar bien el talón.", "hanging_leg_raise": "Cuélgate sin balancearte. Sube las piernas enrollando la cadera hacia el pecho y bájalas lento.", "ab_roller": "De rodillas y con el abdomen apretado. Rueda hacia adelante hasta donde la espalda baja no se hunda y vuelve.", "incline_dumbbell_press": "Banco a unos 30°. Baja las mancuernas a los lados del pecho con los codos un poco cerrados y empuja hacia arriba.", "pullups": "Baja hasta estirar los brazos. Sube llevando el pecho a la barra y los codos hacia las costillas.", "dumbbell_bench_press": "Junta las escápulas y pégalas al banco. Baja controlado hasta el pecho y empuja sin chocar las mancuernas.", "seated_cable_rows": "Pecho arriba. Jala hacia el ombligo llevando los codos atrás y junta las escápulas. Vuelve estirando sin encorvarte.", "side_lateral_raise": "Codos un poco doblados. Sube los brazos por los lados hasta la altura del hombro, sin impulso, y baja lento.", "face_pull": "Polea a la altura de la cara. Jala la cuerda hacia la frente, separa las manos y deja los codos altos.", "incline_dumbbell_curl": "Recostado en banco inclinado con los brazos colgando. Sube sin mover los codos y baja hasta estirar todo el brazo.", "triceps_pushdown___rope_attachment": "Codos pegados al cuerpo. Empuja la cuerda hacia abajo y ábrela al final. Sube solo hasta que el codo quede en 90°.", "trap_bar_deadlift": "Párate en el centro de la barra. Cadera atrás, espalda recta y agarre fuerte. Empuja el piso hasta quedar derecho. Al terminar, levántate despacio.", "split_squat_with_dumbbells": "Pie de atrás sobre un banco. Baja recto hasta que la rodilla de atrás casi toque el piso y sube empujando con el pie de adelante.", "leg_extensions": "Rodilla alineada con el eje. Estira las piernas, aprieta 1 s arriba y baja controlado.", "lying_leg_curls": "Cadera pegada al banco. Lleva los talones hacia el glúteo y baja lento.", "natural_glute_ham_raise": "De rodillas con los tobillos sujetos y el cuerpo recto. Déjate caer lo más lento que puedas, pon las manos al final y empújate para volver.", "dumbbell_shrug": "Brazos estirados. Sube los hombros hacia las orejas, aguanta 1 s y baja. Sin girar los hombros.", "pallof_press": "De lado a la polea, cable a la altura del pecho. Empuja las manos al frente sin dejar que el cuerpo gire y aguanta 2 s.", "dumbbell_shoulder_press": "Sentado con la espalda apoyada. Mancuernas a la altura de las orejas. Empuja hacia arriba sin arquear la espalda baja.", "wide_grip_lat_pulldown": "Agarre ancho. Jala la barra a la parte alta del pecho llevando los codos hacia abajo. Sube controlado.", "barbell_bench_press___medium_grip": "Escápulas juntas y pies firmes en el piso. Baja la barra a la parte baja del pecho y empuja.", "one_arm_dumbbell_row": "Mano y rodilla en el banco, espalda plana. Lleva la mancuerna hacia la cadera con el codo pegado.", "cable_seated_lateral_raise": "Polea baja del lado contrario. Sube el brazo por el lado hasta el hombro y baja lento.", "hammer_curls": "Palmas mirándose entre sí. Sube sin mover los codos y baja controlado.", "triceps_overhead_extension_with_rope": "De espaldas a la polea y codos cerca de la cabeza. Estira los brazos hacia adelante y arriba.", "barbell_hip_thrust": "Espalda alta en el banco y barra sobre la cadera con almohadilla. Sube hasta que el cuerpo quede recto, mentón abajo, y aprieta el glúteo.", "thigh_abductor": "Cuerpo inclinado hacia adelante. Abre las piernas con control, aguanta 1 s y cierra lento.", "one_legged_cable_kickback": "Tobillera en la polea baja. Lleva la pierna atrás y arriba apretando el glúteo, sin arquear la espalda.", "cable_crunch": "De rodillas, cuerda junto a la cabeza. Enrolla el tronco hacia el piso con el abdomen, sin jalar con los brazos.", "plank": "Codos debajo de los hombros y cuerpo recto. Aprieta abdomen y glúteo y respira normal.", "goblet_squat": "Mancuerna pegada al pecho. Baja entre las rodillas con el pecho arriba y sube empujando el piso.", "dumbbell_step_ups": "Pie completo sobre el cajón. Sube empujando con esa pierna, sin impulsarte con la de abajo, y baja controlado.", "hyperextensions_back_extensions": "Espalda un poco redondeada y pies abiertos. Sube apretando el glúteo hasta quedar en línea recta, no más.", "v_bar_pulldown": "Agarre cerrado. Jala hacia el pecho con los codos pegados y sube lento.", "dumbbell_incline_row": "Pecho apoyado en el banco inclinado. Jala las mancuernas hacia la cadera juntando las escápulas.", "dead_bug": "Boca arriba, con la espalda baja pegada al piso. Estira despacio un brazo y la pierna contraria y vuelve."};
+const KEY='gymct-v1';
+let st={p:'thomas',f:'regreso',d:{},done:{},kg:{},ts:{}};
+try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P=()=>DATA[st.p];
+const day=()=>P().days.find(x=>x.k===st.d[st.p])||P().days[0];
+const nSets=()=>st.f==='regreso'?2:3;
+const meth=m=>{if(st.f==='regreso')return'';return m==='AL MACHO'?'AL MACHO':m==='DROP'?'+ DROP':''};
+const setsFor=e=>{let n=nSets();if(st.f==='normal'&&e.meth==='AL MACHO')n=4;return n};
+const dk=()=>st.p+'|'+day().k;
+
+function stale(){const k=dk(),t=st.ts[k];if(t&&Date.now()-t>4*864e5){for(const x in st.done)if(x.startsWith(k+'|'))delete st.done[x];delete st.ts[k];save()}}
+
+function render(){
+ stale();
+ for(const b of document.querySelectorAll('[data-p]'))b.setAttribute('aria-pressed',b.dataset.p===st.p);
+ for(const b of document.querySelectorAll('[data-f]'))b.setAttribute('aria-pressed',b.dataset.f===st.f);
+ $('goal').textContent=P().goal;
+ const D=day();
+ $('days').innerHTML=P().days.map(x=>`<button data-d="${x.k}" aria-pressed="${x.k===D.k}"><small>${esc(x.short)}</small><b>${esc(x.title)}</b></button>`).join('');
+ $('dtitle').textContent=D.short+' · '+D.title;
+ $('dnote').textContent=D.note;
+ $('ftip').textContent=st.f==='regreso'
+  ?'Fase regreso: 2 series por ejercicio, dejando 2 o 3 repeticiones en el tanque. Sin AL MACHO ni drop. Busca el peso de trabajo y técnica limpia.'
+  :'Fase normal: 3 series. La última de cada ejercicio, cerca del fallo (1 repetición en reserva). AL MACHO suma la 4ª serie: 10 s de descanso, 30% menos peso y al fallo. Si llegas al número alto de reps, sube peso la próxima.';
+ let tot=0,dn=0;
+ $('list').innerHTML=D.items.map((it,i)=>{
+  const bis=it.length>1;
+  return `<div class="blk"><div class="lab"><span class="num">${i+1}</span>${bis?'Biserie · A y de una B, descanso al final':'Ejercicio'}</div>`+
+  it.map((e,j)=>{
+   const L=bis?'AB'[j]:'',id=`${dk()}|${i}|${j}`,n=setsFor(e),m=meth(e.meth);
+   let done=0;const dots=Array.from({length:n},(_,s)=>{const on=!!st.done[id+'|'+s];if(on)done++;return `<button data-s="${id}|${s}" aria-pressed="${on}" aria-label="Serie ${s+1}">${s+1}</button>`}).join('');
+   tot+=n;dn+=done;
+   const kk=st.p+'|'+e.img;
+   return `<div class="ex${done===n?' done':''}"><div class="ph"><img src="img/${e.img}_0.jpg" alt="${esc(e.name)}" loading="lazy"><img src="img/${e.img}_1.jpg" alt="" loading="lazy">${L?`<span class="tag">${L}</span>`:''}</div>
+   <div><h3>${esc(e.name)}</h3><div class="meta"><b>${n} × ${esc(e.reps)}</b>${m?`<span class="meth">${m}</span>`:''}</div><p class="how">${esc(HOW[e.img.replace(/^w_/,'')]||'')}</p>
+   <div class="sets">${dots}<label class="kg"><input id="kg-${esc(kk.replace(/\W/g,'_'))}" data-kg="${esc(kk)}" inputmode="decimal" placeholder="—" value="${esc(st.kg[kk]||'')}" aria-label="Peso en kg"><span>kg</span></label></div></div></div>`}).join('')+`</div>`}).join('');
+ $('prog').style.width=(tot?dn/tot*100:0)+'%';
+}
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.p){st.p=b.dataset.p;save();render();scrollTo({top:0})}
+ else if(b.dataset.f){st.f=b.dataset.f;save();render()}
+ else if(b.dataset.d){st.d[st.p]=b.dataset.d;save();render()}
+ else if(b.dataset.s){const k=b.dataset.s;st.done[k]=!st.done[k];if(!st.done[k])delete st.done[k];st.ts[dk()]=Date.now();save();render()}
+ else if(b.id==='reset'){const k=dk();for(const x in st.done)if(x.startsWith(k+'|'))delete st.done[x];delete st.ts[k];save();render()}
+});
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.kg;if(k){st.kg[k]=e.target.value;save()}});
+addEventListener('claude:export',e=>{const rows=[];for(const d of P().days)d.items.forEach((it,i)=>it.forEach((x,j)=>rows.push({Día:d.short+' · '+d.title,Orden:(i+1)+(it.length>1?'AB'[j]:''),Ejercicio:x.name,Reps:x.reps,Método:x.meth||''})));e.detail.setRows('#list',rows)});
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
