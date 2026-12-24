@@ -50,12 +50,6 @@ header h1{font-size:clamp(32px,6vw,46px);letter-spacing:-.02em}
         <button id="p-camila" data-p="camila">Camila</button>
       </div>
     </div>
-    <div class="row fase">
-      <div class="seg" role="group" aria-label="Fase">
-        <button id="f-regreso" data-f="regreso">Regreso · sem 1-2</button>
-        <button id="f-normal" data-f="normal">Normal · sem 3+</button>
-      </div>
-    </div>
     <p class="goal" id="goal"></p>
     <div class="row"><button class="reset" id="pushbtn">Activar avisos en este celular</button><span class="msg" id="pushmsg"></span></div>
   </div>
@@ -201,39 +195,50 @@ footer{color:var(--mu);font-size:13px;padding:10px 0 calc(40px + env(safe-area-i
       <small>Posición de la NSCA (2009): un programa de fuerza bien diseñado y supervisado es relativamente seguro para jóvenes. Técnica primero.</small></a>
   </div>
 </div></section>
-<footer><div class="wrap">Versión 5 · Fotos de ejercicios: Free Exercise DB (dominio público). Esto no reemplaza a un médico, fisioterapeuta ni nutricionista.</div></footer>
+<footer><div class="wrap">Versión 6 · Fotos de ejercicios: Free Exercise DB (dominio público). Esto no reemplaza a un médico, fisioterapeuta ni nutricionista.</div></footer>
 
 <script>
 {
 const S=(n,r,m)=>({n,r,m});
-const X=(name,img,reps,meth)=>({name,img,reps,meth});
+const X=(name,img,reps,meth,s)=>({name,img,reps,meth,s});
 const DATA={
-thomas:{goal:'Objetivo tipo David Laid: espalda ancha, hombro lateral, pecho alto y brazo lleno, sin perder pierna para el football. Miércoles y sábado: entreno de Toros.',
+thomas:{goal:'Objetivo tipo David Laid: espalda ancha, pecho lleno, hombro redondo y brazo grande, con pierna completa. Volumen alto: 12 a 16 series por músculo a la semana.',
 days:[
-{k:'mar2',short:'Martes',title:'Pierna A · cuádriceps',note:'Unos 55 min. Mañana hay Toros: deja 2 reps en reserva en la sentadilla.',items:[
- [X('Sentadilla con barra','barbell_squat','6-8')],
+{k:'t1',short:'Martes',title:'Torso A · pecho y espalda',note:'Unos 70 min. Pesados a 1-2 repeticiones del fallo, 2-3 min de descanso.',items:[
+ [X('Press inclinado con mancuernas','incline_dumbbell_press','6-8','',4)],
+ [X('Dominadas (con lastre si puedes)','pullups','6-8','',4)],
+ [X('Press plano con barra','barbell_bench_press___medium_grip','6-8')],
+ [X('Remo con pecho apoyado','dumbbell_incline_row','8-10')],
+ [X('Elevaciones laterales en polea','cable_seated_lateral_raise','12-15','',4),X('Face pull','face_pull','12-15')],
+ [X('Curl inclinado con mancuernas','incline_dumbbell_curl','8-12','AL MACHO'),X('Extensión de tríceps sobre la cabeza','triceps_overhead_extension_with_rope','10-12','AL MACHO')]]},
+{k:'t2',short:'Miércoles',title:'Pierna A · cuádriceps',note:'Unos 70 min.',items:[
+ [X('Sentadilla con barra','barbell_squat','6-8','',4)],
+ [X('Prensa','prensa_real','10-12')],
  [X('Peso muerto rumano','romanian_deadlift','8-10')],
- [X('Prensa','prensa_real','10-12','AL MACHO'),X('Curl femoral sentado','seated_leg_curl','10-12','AL MACHO')],
- [X('Elevación de talones de pie','standing_calf_raises','12-15')],
- [X('Elevación de piernas colgado','hanging_leg_raise','10-12'),X('Rueda abdominal','ab_roller','8-10')]]},
-{k:'mie',short:'Miércoles',title:'Pecho + espalda + brazo',note:'Unos 60 min. Entrena temprano; en la noche hay Toros.',items:[
- [X('Press inclinado con mancuernas','incline_dumbbell_press','6-8')],
- [X('Dominadas (con lastre si puedes)','pullups','6-10')],
- [X('Press plano con mancuernas','dumbbell_bench_press','8-10'),X('Remo en polea sentado','seated_cable_rows','8-10')],
- [X('Elevaciones laterales','side_lateral_raise','12-15','DROP'),X('Face pull','face_pull','12-15')],
- [X('Curl inclinado con mancuernas','incline_dumbbell_curl','10-12'),X('Extensión de tríceps con cuerda','triceps_pushdown___rope_attachment','10-12')]]},
-{k:'jue',short:'Jueves',title:'Pierna B · cadera e isquios',note:'Unos 55 min. Nordic y trapecio para proteger en el tackle.',items:[
+ [X('Extensión de cuádriceps (espaldar reclinado)','leg_extensions','12-15','AL MACHO')],
+ [X('Curl femoral sentado','seated_leg_curl','10-12')],
+ [X('Elevación de talones de pie','standing_calf_raises','10-15','',4)],
+ [X('Elevación de piernas colgado','hanging_leg_raise','10-15')]]},
+{k:'t3',short:'Jueves',title:'Torso B · hombro, espalda ancha y brazo',note:'Unos 70 min.',items:[
+ [X('Press militar sentado con mancuernas','dumbbell_shoulder_press','6-8','',4)],
+ [X('Jalón al pecho agarre ancho','wide_grip_lat_pulldown','8-10','',4)],
+ [X('Aperturas en polea','cable_crossover','12-15','AL MACHO')],
+ [X('Remo unilateral con mancuerna','one_arm_dumbbell_row','8-10 por brazo')],
+ [X('Elevaciones laterales con mancuerna','side_lateral_raise','12-20','DROP')],
+ [X('Curl martillo','hammer_curls','10-12'),X('Fondos','dips___chest_version','8-12')]]},
+{k:'t4',short:'Viernes',title:'Pierna B · cadera e isquios',note:'Unos 65 min.',items:[
  [X('Peso muerto con barra hexagonal','trap_bar_deadlift','5-6')],
  [X('Sentadilla búlgara','split_squat_with_dumbbells','8-10 por pierna')],
- [X('Extensión de cuádriceps','leg_extensions','12-15','AL MACHO'),X('Curl femoral acostado','lying_leg_curls','10-12')],
- [X('Nordic curl','natural_glute_ham_raise','4-6'),X('Encogimientos con mancuernas','dumbbell_shrug','12-15')],
- [X('Pallof press','pallof_press','10 por lado')]]},
-{k:'vie',short:'Viernes',title:'Espalda + hombro + brazo',note:'Unos 60 min. El día de la V.',items:[
- [X('Press militar sentado con mancuernas','dumbbell_shoulder_press','6-8')],
- [X('Jalón al pecho agarre ancho','wide_grip_lat_pulldown','8-10')],
- [X('Press plano con barra','barbell_bench_press___medium_grip','6-8'),X('Remo unilateral con mancuerna','one_arm_dumbbell_row','8-10 por brazo')],
- [X('Elevaciones laterales en polea','cable_seated_lateral_raise','12-15','DROP')],
- [X('Curl martillo','hammer_curls','10-12','AL MACHO'),X('Extensión de tríceps sobre la cabeza','triceps_overhead_extension_with_rope','10-12','AL MACHO')]]}
+ [X('Hip thrust con barra','barbell_hip_thrust','8-10')],
+ [X('Curl femoral sentado','seated_leg_curl','10-12','AL MACHO')],
+ [X('Extensión de cuádriceps','leg_extensions','12-15','',2)],
+ [X('Elevación de talones sentado','seated_calf_raise','12-15')],
+ [X('Rueda abdominal','ab_roller','8-12')]]},
+{k:'t5',short:'Sábado',title:'Brazo + hombro',note:'Unos 40 min. Pura bomba: aislados casi al fallo, 1 min de descanso.',items:[
+ [X('Curl con barra','barbell_curl','8-10','',4),X('Rompecráneos con barra Z','ez_bar_skullcrusher','8-10','',4)],
+ [X('Curl predicador','preacher_curl','10-12'),X('Extensión de tríceps con cuerda','triceps_pushdown___rope_attachment','10-12')],
+ [X('Elevaciones laterales en polea','cable_seated_lateral_raise','12-15','DROP',4)],
+ [X('Pájaros en máquina (deltoide posterior)','reverse_machine_flyes','12-15')]]}
 ]},
 camila:{goal:'Objetivo tipo Annabel Lucinda: glúteo grande y redondo con énfasis en glúteo alto, pierna completa, espalda formada y hombro marcado para que la cintura se vea más fina. Comer suficiente es parte del plan.',
 days:[
@@ -261,7 +266,7 @@ days:[
  [X('Dead bug','dead_bug','10 por lado')]]}
 ]}};
 
-const HOW={"barbell_squat": "Barra en la parte alta de la espalda y pies al ancho de los hombros. Baja como si te sentaras, con las rodillas en la línea de los pies, hasta que el muslo quede paralelo al piso. Sube empujando el piso.", "romanian_deadlift": "Rodillas un poco dobladas y quietas. Lleva la cadera hacia atrás con la barra pegada a las piernas hasta sentir que estira la parte de atrás del muslo. Espalda recta. Sube apretando el glúteo.", "prensa_real": "Espalda y cadera pegadas al espaldar. Baja la plataforma despacio hasta que la cadera esté por despegarse. Empuja con todo el pie y no bloquees las rodillas arriba.", "seated_leg_curl": "Rodilla alineada con el eje de la máquina. Lleva los talones hacia abajo y atrás, aguanta 1 s y vuelve despacio.", "standing_calf_raises": "Sube en puntas lo más alto que puedas, aguanta 1 s arriba y baja hasta estirar bien el talón.", "hanging_leg_raise": "Cuélgate sin balancearte. Sube las piernas enrollando la cadera hacia el pecho y bájalas lento.", "ab_roller": "De rodillas y con el abdomen apretado. Rueda hacia adelante hasta donde la espalda baja no se hunda y vuelve.", "incline_dumbbell_press": "Banco a unos 30°. Baja las mancuernas a los lados del pecho con los codos un poco cerrados y empuja hacia arriba.", "pullups": "Baja hasta estirar los brazos. Sube llevando el pecho a la barra y los codos hacia las costillas.", "dumbbell_bench_press": "Junta las escápulas y pégalas al banco. Baja controlado hasta el pecho y empuja sin chocar las mancuernas.", "seated_cable_rows": "Pecho arriba. Jala hacia el ombligo llevando los codos atrás y junta las escápulas. Vuelve estirando sin encorvarte.", "side_lateral_raise": "Codos un poco doblados. Sube los brazos por los lados hasta la altura del hombro, sin impulso, y baja lento.", "face_pull": "Polea a la altura de la cara. Jala la cuerda hacia la frente, separa las manos y deja los codos altos.", "incline_dumbbell_curl": "Recostado en banco inclinado con los brazos colgando. Sube sin mover los codos y baja hasta estirar todo el brazo.", "triceps_pushdown___rope_attachment": "Codos pegados al cuerpo. Empuja la cuerda hacia abajo y ábrela al final. Sube solo hasta que el codo quede en 90°.", "trap_bar_deadlift": "Párate en el centro de la barra. Cadera atrás, espalda recta y agarre fuerte. Empuja el piso hasta quedar derecho. Al terminar, levántate despacio.", "split_squat_with_dumbbells": "Pie de atrás sobre un banco. Baja recto hasta que la rodilla de atrás casi toque el piso y sube empujando con el pie de adelante.", "leg_extensions": "Rodilla alineada con el eje. Estira las piernas, aprieta 1 s arriba y baja controlado.", "lying_leg_curls": "Cadera pegada al banco. Lleva los talones hacia el glúteo y baja lento.", "natural_glute_ham_raise": "De rodillas con los tobillos sujetos y el cuerpo recto. Déjate caer lo más lento que puedas, pon las manos al final y empújate para volver.", "dumbbell_shrug": "Brazos estirados. Sube los hombros hacia las orejas, aguanta 1 s y baja. Sin girar los hombros.", "pallof_press": "De lado a la polea, cable a la altura del pecho. Empuja las manos al frente sin dejar que el cuerpo gire y aguanta 2 s.", "dumbbell_shoulder_press": "Sentado con la espalda apoyada. Mancuernas a la altura de las orejas. Empuja hacia arriba sin arquear la espalda baja.", "wide_grip_lat_pulldown": "Agarre ancho. Jala la barra a la parte alta del pecho llevando los codos hacia abajo. Sube controlado.", "barbell_bench_press___medium_grip": "Escápulas juntas y pies firmes en el piso. Baja la barra a la parte baja del pecho y empuja.", "one_arm_dumbbell_row": "Mano y rodilla en el banco, espalda plana. Lleva la mancuerna hacia la cadera con el codo pegado.", "cable_seated_lateral_raise": "Polea baja del lado contrario. Sube el brazo por el lado hasta el hombro y baja lento.", "hammer_curls": "Palmas mirándose entre sí. Sube sin mover los codos y baja controlado.", "triceps_overhead_extension_with_rope": "De espaldas a la polea y codos cerca de la cabeza. Estira los brazos hacia adelante y arriba.", "barbell_hip_thrust": "Espalda alta en el banco y barra sobre la cadera con almohadilla. Sube hasta que el cuerpo quede recto, mentón abajo, y aprieta el glúteo.", "thigh_abductor": "Cuerpo inclinado hacia adelante. Abre las piernas con control, aguanta 1 s y cierra lento.", "one_legged_cable_kickback": "Tobillera en la polea baja. Lleva la pierna atrás y arriba apretando el glúteo, sin arquear la espalda.", "cable_crunch": "De rodillas, cuerda junto a la cabeza. Enrolla el tronco hacia el piso con el abdomen, sin jalar con los brazos.", "plank": "Codos debajo de los hombros y cuerpo recto. Aprieta abdomen y glúteo y respira normal.", "goblet_squat": "Mancuerna pegada al pecho. Baja entre las rodillas con el pecho arriba y sube empujando el piso.", "dumbbell_step_ups": "Pie completo sobre el cajón. Sube empujando con esa pierna, sin impulsarte con la de abajo, y baja controlado.", "hyperextensions_back_extensions": "Espalda un poco redondeada y pies abiertos. Sube apretando el glúteo hasta quedar en línea recta, no más.", "v_bar_pulldown": "Agarre cerrado. Jala hacia el pecho con los codos pegados y sube lento.", "dumbbell_incline_row": "Pecho apoyado en el banco inclinado. Jala las mancuernas hacia la cadera juntando las escápulas.", "dead_bug": "Boca arriba, con la espalda baja pegada al piso. Estira despacio un brazo y la pierna contraria y vuelve."};
+const HOW={"barbell_squat": "Barra en la parte alta de la espalda y pies al ancho de los hombros. Baja como si te sentaras, con las rodillas en la línea de los pies, hasta que el muslo quede paralelo al piso. Sube empujando el piso.", "romanian_deadlift": "Rodillas un poco dobladas y quietas. Lleva la cadera hacia atrás con la barra pegada a las piernas hasta sentir que estira la parte de atrás del muslo. Espalda recta. Sube apretando el glúteo.", "prensa_real": "Espalda y cadera pegadas al espaldar. Baja la plataforma despacio hasta que la cadera esté por despegarse. Empuja con todo el pie y no bloquees las rodillas arriba.", "seated_leg_curl": "Rodilla alineada con el eje de la máquina. Lleva los talones hacia abajo y atrás, aguanta 1 s y vuelve despacio.", "standing_calf_raises": "Sube en puntas lo más alto que puedas, aguanta 1 s arriba y baja hasta estirar bien el talón.", "hanging_leg_raise": "Cuélgate sin balancearte. Sube las piernas enrollando la cadera hacia el pecho y bájalas lento.", "ab_roller": "De rodillas y con el abdomen apretado. Rueda hacia adelante hasta donde la espalda baja no se hunda y vuelve.", "incline_dumbbell_press": "Banco a unos 30°. Baja las mancuernas a los lados del pecho con los codos un poco cerrados y empuja hacia arriba.", "pullups": "Baja hasta estirar los brazos. Sube llevando el pecho a la barra y los codos hacia las costillas.", "dumbbell_bench_press": "Junta las escápulas y pégalas al banco. Baja controlado hasta el pecho y empuja sin chocar las mancuernas.", "seated_cable_rows": "Pecho arriba. Jala hacia el ombligo llevando los codos atrás y junta las escápulas. Vuelve estirando sin encorvarte.", "side_lateral_raise": "Codos un poco doblados. Sube los brazos por los lados hasta la altura del hombro, sin impulso, y baja lento.", "face_pull": "Polea a la altura de la cara. Jala la cuerda hacia la frente, separa las manos y deja los codos altos.", "incline_dumbbell_curl": "Recostado en banco inclinado con los brazos colgando. Sube sin mover los codos y baja hasta estirar todo el brazo.", "triceps_pushdown___rope_attachment": "Codos pegados al cuerpo. Empuja la cuerda hacia abajo y ábrela al final. Sube solo hasta que el codo quede en 90°.", "trap_bar_deadlift": "Párate en el centro de la barra. Cadera atrás, espalda recta y agarre fuerte. Empuja el piso hasta quedar derecho. Al terminar, levántate despacio.", "split_squat_with_dumbbells": "Pie de atrás sobre un banco. Baja recto hasta que la rodilla de atrás casi toque el piso y sube empujando con el pie de adelante.", "leg_extensions": "Rodilla alineada con el eje. Estira las piernas, aprieta 1 s arriba y baja controlado.", "lying_leg_curls": "Cadera pegada al banco. Lleva los talones hacia el glúteo y baja lento.", "natural_glute_ham_raise": "De rodillas con los tobillos sujetos y el cuerpo recto. Déjate caer lo más lento que puedas, pon las manos al final y empújate para volver.", "dumbbell_shrug": "Brazos estirados. Sube los hombros hacia las orejas, aguanta 1 s y baja. Sin girar los hombros.", "pallof_press": "De lado a la polea, cable a la altura del pecho. Empuja las manos al frente sin dejar que el cuerpo gire y aguanta 2 s.", "dumbbell_shoulder_press": "Sentado con la espalda apoyada. Mancuernas a la altura de las orejas. Empuja hacia arriba sin arquear la espalda baja.", "wide_grip_lat_pulldown": "Agarre ancho. Jala la barra a la parte alta del pecho llevando los codos hacia abajo. Sube controlado.", "barbell_bench_press___medium_grip": "Escápulas juntas y pies firmes en el piso. Baja la barra a la parte baja del pecho y empuja.", "one_arm_dumbbell_row": "Mano y rodilla en el banco, espalda plana. Lleva la mancuerna hacia la cadera con el codo pegado.", "cable_seated_lateral_raise": "Polea baja del lado contrario. Sube el brazo por el lado hasta el hombro y baja lento.", "hammer_curls": "Palmas mirándose entre sí. Sube sin mover los codos y baja controlado.", "triceps_overhead_extension_with_rope": "De espaldas a la polea y codos cerca de la cabeza. Estira los brazos hacia adelante y arriba.", "barbell_hip_thrust": "Espalda alta en el banco y barra sobre la cadera con almohadilla. Sube hasta que el cuerpo quede recto, mentón abajo, y aprieta el glúteo.", "thigh_abductor": "Cuerpo inclinado hacia adelante. Abre las piernas con control, aguanta 1 s y cierra lento.", "one_legged_cable_kickback": "Tobillera en la polea baja. Lleva la pierna atrás y arriba apretando el glúteo, sin arquear la espalda.", "cable_crunch": "De rodillas, cuerda junto a la cabeza. Enrolla el tronco hacia el piso con el abdomen, sin jalar con los brazos.", "plank": "Codos debajo de los hombros y cuerpo recto. Aprieta abdomen y glúteo y respira normal.", "goblet_squat": "Mancuerna pegada al pecho. Baja entre las rodillas con el pecho arriba y sube empujando el piso.", "dumbbell_step_ups": "Pie completo sobre el cajón. Sube empujando con esa pierna, sin impulsarte con la de abajo, y baja controlado.", "hyperextensions_back_extensions": "Espalda un poco redondeada y pies abiertos. Sube apretando el glúteo hasta quedar en línea recta, no más.", "v_bar_pulldown": "Agarre cerrado. Jala hacia el pecho con los codos pegados y sube lento.", "dumbbell_incline_row": "Pecho apoyado en el banco inclinado. Jala las mancuernas hacia la cadera juntando las escápulas.", "dead_bug": "Boca arriba, con la espalda baja pegada al piso. Estira despacio un brazo y la pierna contraria y vuelve.", "cable_crossover": "Polea alta a los lados, un paso adelante. Brazos un poco doblados, abre hasta sentir el estiramiento del pecho y cierra al frente apretando.", "dips___chest_version": "Cuerpo un poco inclinado adelante. Baja hasta que los hombros queden un poco por debajo de los codos y sube empujando.", "seated_calf_raise": "Rodillas bajo la almohadilla. Baja el talón todo lo que puedas, aguanta 1 s abajo y sube en puntas.", "barbell_curl": "Codos pegados al cuerpo y sin balancearte. Sube la barra hasta arriba y baja despacio hasta estirar los brazos.", "ez_bar_skullcrusher": "Acostado, brazos un poco inclinados hacia atrás. Baja la barra detrás de la cabeza doblando solo los codos y estira.", "preacher_curl": "Axilas pegadas al banco. Baja hasta casi estirar el brazo sin soltar la tensión y sube apretando.", "reverse_machine_flyes": "Pecho contra la almohadilla y brazos casi estirados. Abre hacia atrás con la parte de atrás del hombro, sin juntar las escápulas de más."};
 const KEY='gymct-v1';
 let st={p:'thomas',f:'regreso',d:{},done:{},kg:{},ts:{}};
 try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
@@ -270,9 +275,8 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const P=()=>DATA[st.p];
 const day=()=>P().days.find(x=>x.k===st.d[st.p])||P().days[0];
-const nSets=()=>st.f==='regreso'?2:3;
-const meth=m=>{if(st.f==='regreso')return'';return m==='AL MACHO'?'AL MACHO':m==='DROP'?'+ DROP':''};
-const setsFor=e=>{let n=nSets();if(st.f==='normal'&&e.meth==='AL MACHO')n=4;return n};
+const meth=m=>m==='AL MACHO'?'AL MACHO':m==='DROP'?'+ DROP':'';
+const setsFor=e=>e.s||(e.meth==='AL MACHO'?4:3);
 const dk=()=>st.p+'|'+day().k;
 
 function stale(){const k=dk(),t=st.ts[k];if(t&&Date.now()-t>4*864e5){for(const x in st.done)if(x.startsWith(k+'|'))delete st.done[x];delete st.ts[k];save()}}
@@ -280,15 +284,12 @@ function stale(){const k=dk(),t=st.ts[k];if(t&&Date.now()-t>4*864e5){for(const x
 function render(){
  stale();
  for(const b of document.querySelectorAll('[data-p]'))b.setAttribute('aria-pressed',b.dataset.p===st.p);
- for(const b of document.querySelectorAll('[data-f]'))b.setAttribute('aria-pressed',b.dataset.f===st.f);
  $('goal').textContent=P().goal;
  const D=day();
  $('days').innerHTML=P().days.map(x=>`<button data-d="${x.k}" aria-pressed="${x.k===D.k}"><small>${esc(x.short)}</small><b>${esc(x.title)}</b></button>`).join('');
  $('dtitle').textContent=D.short+' · '+D.title;
  $('dnote').textContent=D.note;
- $('ftip').textContent=st.f==='regreso'
-  ?'Fase regreso: 2 series por ejercicio, dejando 2 o 3 repeticiones en el tanque. Sin AL MACHO ni drop. Busca el peso de trabajo y técnica limpia.'
-  :'Fase normal: 3 series. La última de cada ejercicio, cerca del fallo (1 repetición en reserva). AL MACHO suma la 4ª serie: 10 s de descanso, 30% menos peso y al fallo. Si llegas al número alto de reps, sube peso la próxima.';
+ $('ftip').textContent='Pesados a 1 o 2 repeticiones del fallo con 2-3 min de descanso. Aislados casi al fallo con 1-1,5 min. AL MACHO: la 4ª serie con 10 s de descanso, 30% menos peso y al fallo. Si llegas al número alto de repeticiones, sube peso la próxima vez.';
  let tot=0,dn=0;
  $('list').innerHTML=D.items.map((it,i)=>{
   const bis=it.length>1;
@@ -324,13 +325,12 @@ async function saveLog(b){const m=$('savemsg');b.disabled=true;m.textContent='Gu
  catch(x){m.textContent='No se pudo guardar. Revisa el internet ('+x.message+').'}
  b.disabled=false}
 function summary(){const D=day(),who=st.p==='thomas'?'Thomas':'Camila',hoy=new Date().toLocaleDateString('es-CO');
- const L=[`${who} · ${hoy} · ${D.short} · ${D.title} · fase ${st.f}`];
+ const L=[`${who} · ${hoy} · ${D.short} · ${D.title}`];
  D.items.forEach((it,i)=>it.forEach((e,j)=>{const id=`${dk()}|${i}|${j}`,n=setsFor(e);let d=0;for(let s=0;s<n;s++)if(st.done[id+'|'+s])d++;const kg=st.kg[st.p+'|'+e.img];L.push(`${i+1}${it.length>1?'AB'[j]:''}. ${e.name}: ${d}/${n} series${kg?' · '+kg+' kg':''}`)}));
  return L.join('\n')}
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.p){st.p=b.dataset.p;save();render();loadHist();$('pushmsg').textContent='';$('coach').textContent='';scrollTo({top:0})}
- else if(b.dataset.f){st.f=b.dataset.f;save();render()}
  else if(b.dataset.d){st.d[st.p]=b.dataset.d;save();render()}
  else if(b.dataset.s){const k=b.dataset.s;st.done[k]=!st.done[k];if(!st.done[k])delete st.done[k];st.ts[dk()]=Date.now();save();render()}
  else if(b.id==='pushbtn'){enablePush(b)}
